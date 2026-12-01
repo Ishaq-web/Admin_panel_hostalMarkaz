@@ -1,0 +1,32 @@
+import { NavLink } from 'react-router-dom'
+import { NAV_ITEMS } from '../../constants/navigation'
+import NavIcon from './NavIcon'
+
+export default function MobileNav() {
+  return (
+    <nav
+      aria-label="Mobile navigation"
+      className="border-t border-[#EEF0F4] px-[10px] pt-[6px] pb-[8px]"
+    >
+      <div className="-mx-[2px] flex items-center gap-[8px] overflow-x-auto overscroll-x-contain px-[2px] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.id}
+            to={item.path}
+            title={item.label}
+            aria-label={item.label}
+            className={({ isActive }) =>
+              `group flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition-all ${
+                isActive
+                  ? 'bg-[#00265C] text-white shadow-[0_8px_18px_rgba(0,38,92,0.28)]'
+                  : 'bg-white text-[#121212] shadow-[0_2px_8px_rgba(17,24,39,0.04)]'
+              }`
+            }
+          >
+            <NavIcon icon={item.icon} size={16} />
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  )
+}
