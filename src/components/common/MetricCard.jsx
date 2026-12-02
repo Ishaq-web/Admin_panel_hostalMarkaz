@@ -9,7 +9,10 @@ import {
   Receipt,
   MessageSquareWarning,
   Home,
+  Clock,
+  Loader2,
 } from 'lucide-react'
+import TrendBadge from './TrendBadge'
 
 const iconMap = {
   users: Users,
@@ -22,14 +25,8 @@ const iconMap = {
   receipt: Receipt,
   message: MessageSquareWarning,
   home: Home,
-}
-
-function TrendUpIcon() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-      <path d="M5 1.5L8.5 5.5H6.2V8.5H3.8V5.5H1.5L5 1.5Z" fill="currentColor" />
-    </svg>
-  )
+  clock: Clock,
+  progress: Loader2,
 }
 
 export default function MetricCard({
@@ -39,7 +36,7 @@ export default function MetricCard({
   icon = 'users',
   iconBg = '#00265C',
 }) {
-  const Icon = iconMap[icon] || Users
+  const Icon = typeof icon === 'string' ? iconMap[icon] || Users : null
 
   return (
     <article className="relative flex min-h-[138px] flex-col overflow-hidden rounded-[24px] bg-white px-[20px] pt-[18px] pb-[16px] font-syne shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
@@ -51,22 +48,19 @@ export default function MetricCard({
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] text-white"
           style={{ backgroundColor: iconBg }}
         >
-          <Icon size={15} strokeWidth={2} />
+          {typeof icon === 'string' ? (
+            <Icon size={16} strokeWidth={2} />
+          ) : (
+            icon
+          )}
         </span>
       </div>
 
-      <div className="mt-[14px] flex items-start gap-[10px]">
-        <p className="font-sans text-[30px] leading-none font-bold tracking-[-0.04em] text-[#121212]">
-          {value}
-        </p>
-
-        <div className="flex flex-col items-start gap-[5px]">
-          <span className="inline-flex items-center gap-[4px] rounded-full bg-[#EAF8F0] px-[8px] py-[3px] text-[11px] font-semibold text-[#12B76A]">
-            <TrendUpIcon />
-            {change}
-          </span>
-          <p className="text-[11px] leading-none text-[#98A2B3]">Vs. last month</p>
-        </div>
+      <p className="mt-[14px] font-sans text-[30px] leading-none font-bold tracking-[-0.04em] text-[#121212]">
+        {value}
+      </p>
+      <div className="mt-[10px]">
+        <TrendBadge change={change} />
       </div>
     </article>
   )

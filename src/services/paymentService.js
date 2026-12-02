@@ -110,6 +110,16 @@ export function applyPaymentToStudent(studentId, amount, status) {
   }
 }
 
+/** Undo a applied Paid payment, or apply an edit (reverse old, apply new). */
+export function reconcilePaymentChange(before, after = null) {
+  if (before?.status === 'Paid') {
+    applyPaymentToStudent(before.studentId, -Number(before.amount || 0), 'Paid')
+  }
+  if (after?.status === 'Paid') {
+    applyPaymentToStudent(after.studentId, Number(after.amount || 0), 'Paid')
+  }
+}
+
 export function getPaymentStats(payments) {
   const paid = payments.filter((p) => p.status === 'Paid')
   const pending = payments.filter((p) => p.status === 'Pending')

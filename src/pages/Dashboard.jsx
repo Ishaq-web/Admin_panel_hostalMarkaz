@@ -1,27 +1,43 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import StatCard from '../components/dashboard/StatCard'
+import RangeSelect from '../components/dashboard/RangeSelect'
 import DataTableCard from '../components/common/DataTableCard'
 import { ADMIN_HOSTEL } from '../constants/adminConfig'
+import { COMPLAINTS_STORAGE_KEY } from '../data/complaints'
+import { PAYMENTS_STORAGE_KEY } from '../data/payments'
+import { ROOMS_STORAGE_KEY } from '../data/rooms'
 import { loadComplaintsFromStorage } from '../services/complaintService'
 import {
   formatCurrency,
-  getMonthlyIncomeBars,
   getPaymentStats,
   loadPaymentsFromStorage,
   loadStudentsForAdmin,
 } from '../services/paymentService'
 import { enrichRoom, getRoomStats, loadRoomsFromStorage } from '../services/roomService'
-import { getStudentStats } from '../services/studentService'
+import { buildIncomeBars, computeAdminDashboardStats } from '../utils/chartData'
 
-function IncomeChart({ bars }) {
+const SYNC_EVENTS = [
+  'hostel-markaz-students-updated',
+  `${ROOMS_STORAGE_KEY}-updated`,
+  `${PAYMENTS_STORAGE_KEY}-updated`,
+  `${COMPLAINTS_STORAGE_KEY}-updated`,
+  'storage',
+]
+
+function IncomeChart({ payments, range, onRangeChange }) {
+  const bars = useMemo(() => buildIncomeBars(payments, range), [payments, range])
   const max = Math.max(1, ...bars.map((b) => b.value))
+
   return (
     <section className="flex min-h-[300px] flex-col rounded-[24px] bg-white px-[22px] pt-[18px] pb-[14px] font-syne shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
-      <h3 className="mb-[12px] text-[15px] font-semibold text-[#121212]">Monthly Income</h3>
+      <div className="mb-[12px] flex items-center justify-between gap-3">
+        <h3 className="text-[15px] font-semibold text-[#121212]">Monthly Income</h3>
+        <RangeSelect value={range} onChange={onRangeChange} />
+      </div>
       <div className="relative flex min-h-[220px] flex-1 items-end justify-between gap-[10px] px-[6px] pb-[28px]">
         {bars.map((bar) => (
-          <div key={bar.month} className="flex w-full flex-col items-center justify-end">
+          <div key={`${bar.month}-${range}`} className="flex w-full flex-col items-center justify-end">
             <div
               className={`w-full max-w-[28px] rounded-t-[10px] ${
                 bar.active ? 'bg-[#00265C]' : 'bg-[#E8EBF1]'
@@ -81,17 +97,12 @@ export default function Dashboard() {
   const { search = '' } = useOutletContext() || {}
   const query = search.trim().toLowerCase()
   const [tick, setTick] = useState(0)
+  const [incomeRange, setIncomeRange] = useState('Monthly')
 
   useEffect(() => {
     const sync = () => setTick((v) => v + 1)
-    const events = [
-      'hostel-markaz-students-updated',
-      'hostel-markaz-admin-rooms-updated',
-      'hostel-markaz-admin-payments-updated',
-      'hostel-markaz-admin-complaints-updated',
-    ]
-    events.forEach((event) => window.addEventListener(event, sync))
-    return () => events.forEach((event) => window.removeEventListener(event, sync))
+    SYNC_EVENTS.forEach((event) => window.addEventListener(event, sync))
+    return () => SYNC_EVENTS.forEach((event) => window.removeEventListener(event, sync))
   }, [])
 
   const students = useMemo(() => loadStudentsForAdmin(), [tick])
@@ -99,75 +110,23 @@ export default function Dashboard() {
   const payments = useMemo(() => loadPaymentsFromStorage(), [tick])
   const complaints = useMemo(() => loadComplaintsFromStorage(), [tick])
 
-  const studentStats = getStudentStats(students)
   const roomStats = getRoomStats(rooms, students)
   const paymentStats = getPaymentStats(payments)
   const pendingDues = students.reduce((sum, s) => sum + Number(s.remainingBalance || 0), 0)
   const openComplaints = complaints.filter((c) => c.status !== 'Resolved').length
-  const incomeBars = getMonthlyIncomeBars(payments)
 
-  const stats = [
-    {
-      id: 'total-students',
-      title: 'Total Students',
-      value: String(studentStats.total),
-      change: `+${studentStats.newAdmissions}`,
-      iconBg: '#00265C',
-      icon: 'users',
-      bars: [18, 30, 24, 40, 34],
-      barColor: '#00265C',
-    },
-    {
-      id: 'total-rooms',
-      title: 'Total Rooms',
-      value: String(roomStats.total),
-      change: '+08%',
-      iconBg: '#7894C8',
-      icon: 'home',
-      bars: [16, 28, 22, 36, 30],
-      barColor: '#7894C8',
-    },
-    {
-      id: 'occupied-rooms',
-      title: 'Occupied Rooms',
-      value: String(roomStats.occupied),
-      change: '+06%',
-      iconBg: '#FF9800',
-      icon: 'bed',
-      bars: [20, 34, 26, 42, 36],
-      barColor: '#FF9800',
-    },
-    {
-      id: 'available-rooms',
-      title: 'Available Rooms',
-      value: String(roomStats.available),
-      change: '+10%',
-      iconBg: '#4CAF7A',
-      icon: 'bed',
-      bars: [14, 26, 20, 34, 28],
-      barColor: '#4CAF7A',
-    },
-    {
-      id: 'total-payments',
-      title: 'Total Payments',
-      value: formatCurrency(paymentStats.totalAmount),
-      change: '+15%',
-      iconBg: '#9783D2',
-      icon: 'wallet',
-      bars: [18, 30, 24, 40, 34],
-      barColor: '#9783D2',
-    },
-    {
-      id: 'pending-dues',
-      title: 'Pending Dues',
-      value: formatCurrency(pendingDues),
-      change: '+06%',
-      iconBg: '#EF8580',
-      icon: 'receipt',
-      bars: [12, 24, 18, 32, 26],
-      barColor: '#EF8580',
-    },
-  ]
+  const stats = useMemo(
+    () =>
+      computeAdminDashboardStats({
+        students,
+        rooms,
+        payments,
+        roomStats,
+        paymentStats,
+        pendingDues,
+      }),
+    [students, rooms, payments, roomStats, paymentStats, pendingDues],
+  )
 
   const recentAdmissions = students
     .slice()
@@ -182,7 +141,7 @@ export default function Dashboard() {
   const recentPayments = payments.slice(0, 5).map((p) => ({
     student: p.studentName,
     amount: formatCurrency(p.amount),
-    status: p.status === 'Paid' ? 'Paid' : 'Pending',
+    status: p.status === 'Paid' ? 'Paid' : p.status === 'Failed' ? 'Failed' : 'Pending',
   }))
 
   const recentComplaints = complaints.slice(0, 5).map((c) => ({
@@ -222,7 +181,7 @@ export default function Dashboard() {
       </div>
 
       <div className="mt-[16px] grid grid-cols-1 gap-[16px] lg:grid-cols-3">
-        <IncomeChart bars={incomeBars} />
+        <IncomeChart payments={payments} range={incomeRange} onRangeChange={setIncomeRange} />
         <OccupancyChart rooms={rooms} students={students} />
         <DataTableCard
           title="Recent Complaints"

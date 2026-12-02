@@ -6,6 +6,7 @@
 
 import { ADMIN_HOSTEL } from '../constants/adminConfig'
 import { APP_ROLE, ROLES } from '../constants/roles'
+import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from '../data/settings'
 
 export const AUTH_STORAGE_KEY = 'hostel-markaz-admin-auth-v1'
 export const ADMIN_USERS_KEY = 'hostel-markaz-admin-users-v1'
@@ -137,8 +138,75 @@ export function login({ email, password, remember = true }) {
     loggedInAt: new Date().toISOString(),
   }
   localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
+  seedSettingsFromUser(publicUser(user))
   emitAuthChange()
   return { ok: true, session, user: publicUser(user) }
+}
+
+export function seedSettingsFromUser(user) {
+  if (!user) return
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY)
+    if (!raw) {
+      localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify({
+          ...DEFAULT_SETTINGS,
+          fullName: user.name || DEFAULT_SETTINGS.fullName,
+          email: user.email || DEFAULT_SETTINGS.email,
+        }),
+      )
+      window.dispatchEvent(new CustomEvent('hostel-markaz-admin-settings-updated'))
+      return
+    }
+    const current = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }
+    const needsProfile = !String(current.fullName || '').trim() || !String(current.email || '').trim()
+    if (!needsProfile) return
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({
+        ...current,
+        fullName: String(current.fullName || '').trim() || user.name || DEFAULT_SETTINGS.fullName,
+        email: String(current.email || '').trim() || user.email || DEFAULT_SETTINGS.email,
+      }),
+    )
+    window.dispatchEvent(new CustomEvent('hostel-markaz-admin-settings-updated'))
+  } catch {
+    // ignore settings seed errors
+  }
+}
+
+export function updateAuthUserProfile({ name, email }) {
+  const session = getStoredSession()
+  if (!session) return { ok: false, error: 'Not authenticated' }
+
+  const trimmedName = String(name || '').trim()
+  const trimmedEmail = normalizeEmail(email)
+  if (!trimmedName) return { ok: false, error: 'Name is required', field: 'fullName' }
+  if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+    return { ok: false, error: 'Enter a valid email', field: 'email' }
+  }
+
+  const users = getAdmins()
+  const index = users.findIndex((item) => item.id === session.userId)
+  if (index < 0) return { ok: false, error: 'Account not found' }
+
+  const nextUsers = [...users]
+  nextUsers[index] = {
+    ...nextUsers[index],
+    name: trimmedName,
+    email: trimmedEmail,
+  }
+  saveAdmins(nextUsers)
+
+  const nextSession = {
+    ...session,
+    name: trimmedName,
+    email: trimmedEmail,
+  }
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextSession))
+  emitAuthChange()
+  return { ok: true }
 }
 
 export function requestPasswordReset(email) {

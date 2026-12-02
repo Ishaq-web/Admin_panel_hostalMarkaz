@@ -35,7 +35,11 @@ export function useStudents() {
       setSubmitting(true)
       try {
         const payload = normalizeStudentPayload(form, { students })
-        setStudents((prev) => [payload, ...prev])
+        setStudents((prev) => {
+          const next = [payload, ...prev]
+          saveStudentsToStorage(next)
+          return next
+        })
         showToast('Student added successfully')
         return { ok: true, student: payload }
       } finally {
@@ -66,7 +70,11 @@ export function useStudents() {
           existing,
           students,
         })
-        setStudents((prev) => prev.map((row) => (row.id === id ? payload : row)))
+        setStudents((prev) => {
+          const next = prev.map((row) => (row.id === id ? payload : row))
+          saveStudentsToStorage(next)
+          return next
+        })
         showToast('Student updated successfully')
         return { ok: true, student: payload }
       } finally {

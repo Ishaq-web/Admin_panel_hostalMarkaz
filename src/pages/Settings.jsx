@@ -6,7 +6,7 @@ import { ADMIN_HOSTEL } from '../constants/adminConfig'
 import { APP_ROUTES } from '../constants/navigation'
 import { useAuth } from '../context/AuthContext'
 import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from '../data/settings'
-import { changePassword } from '../services/authService'
+import { changePassword, updateAuthUserProfile } from '../services/authService'
 
 const inputClass =
   'h-[46px] w-full rounded-full border border-[#D0D5DD] bg-white px-[18px] text-[13px] font-medium text-[#121212] outline-none placeholder:text-[#98A2B3] focus:border-[#00265C]'
@@ -81,6 +81,15 @@ export default function Settings() {
       hostelName: ADMIN_HOSTEL.name,
       hostelCity: ADMIN_HOSTEL.city,
     }
+    const authResult = updateAuthUserProfile({
+      name: form.fullName,
+      email: form.email,
+    })
+    if (!authResult.ok && authResult.field) {
+      setErrors({ [authResult.field]: authResult.error })
+      return
+    }
+
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload))
     window.dispatchEvent(new CustomEvent('hostel-markaz-admin-settings-updated'))
     setForm(payload)

@@ -13,17 +13,18 @@ export default function MobileNav() {
           <NavLink
             key={item.id}
             to={item.path}
+            end={item.path === '/dashboard'}
             title={item.label}
             aria-label={item.label}
             className={({ isActive }) =>
               `group flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition-all ${
                 isActive
                   ? 'bg-[#00265C] text-white shadow-[0_8px_18px_rgba(0,38,92,0.28)]'
-                  : 'bg-white text-[#121212] shadow-[0_2px_8px_rgba(17,24,39,0.04)]'
+                  : 'bg-white text-[#9AA1B2] shadow-[0_2px_8px_rgba(17,24,39,0.04)]'
               }`
             }
           >
-            <NavIcon icon={item.icon} size={16} />
+            {({ isActive }) => <NavIcon icon={item.icon} isActive={isActive} size={16} />}
           </NavLink>
         ))}
       </div>

@@ -1,18 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import AppToast from '../components/common/AppToast'
 import ConfirmModal from '../components/common/ConfirmModal'
 import MetricCard from '../components/common/MetricCard'
-import StudentDetails from '../components/students/StudentDetails'
 import StudentFilters from '../components/students/StudentFilters'
-import StudentForm from '../components/students/StudentForm'
 import StudentTable from '../components/students/StudentTable'
 import { useStudents } from '../hooks/useStudents'
 import { ADMIN_HOSTEL } from '../constants/adminConfig'
+import { APP_ROUTES } from '../constants/navigation'
 import {
   getAdminHostelStudents,
   getFilterOptions,
   getStudentStats,
 } from '../services/studentService'
+import { monthOverMonthChange } from '../utils/stats'
 
 const DEFAULT_FILTERS = {
   search: '',
@@ -25,28 +26,48 @@ const DEFAULT_FILTERS = {
 const PAGE_SIZE = 8
 
 export default function Students() {
-  const {
-    students,
-    toast,
-    submitting,
-    clearToast,
-    addStudent,
-    updateStudent,
-    deleteStudent,
-  } = useStudents()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { search: headerSearch = '' } = useOutletContext() || {}
+  const { students, toast, clearToast, deleteStudent, showToast } = useStudents()
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [page, setPage] = useState(1)
-
-  const [formOpen, setFormOpen] = useState(false)
-  const [formMode, setFormMode] = useState('add')
-  const [editingStudent, setEditingStudent] = useState(null)
-  const [viewStudent, setViewStudent] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+
+  useEffect(() => {
+    setFilters((prev) => {
+      if (prev.search === headerSearch) return prev
+      return { ...prev, search: headerSearch }
+    })
+    setPage(1)
+  }, [headerSearch])
+
+  useEffect(() => {
+    const flash = location.state?.toast
+    if (!flash?.message) return
+    showToast(flash.message, flash.type || 'success')
+    navigate(location.pathname, { replace: true, state: {} })
+  }, [location.pathname, location.state, navigate, showToast])
 
   const hostelStudents = useMemo(() => getAdminHostelStudents(students), [students])
   const stats = useMemo(() => getStudentStats(hostelStudents), [hostelStudents])
   const filterOptions = useMemo(() => getFilterOptions(hostelStudents), [hostelStudents])
+  const studentDate = (s) => s.admissionDate || s.createdAt || s.updatedAt
+  const metricChanges = useMemo(
+    () => ({
+      total: monthOverMonthChange(hostelStudents, () => true, studentDate),
+      active: monthOverMonthChange(hostelStudents, (s) => s.status === 'Active', studentDate),
+      inactive: monthOverMonthChange(hostelStudents, (s) => s.status === 'Inactive', studentDate),
+      newAdmissions: monthOverMonthChange(hostelStudents, (s) => {
+        const date = s.admissionDate ? new Date(s.admissionDate).getTime() : 0
+        const thirtyDaysAgo = Date.now() - 30 * 86400000
+        return date >= thirtyDaysAgo
+      }, studentDate),
+      checkedOut: monthOverMonthChange(hostelStudents, (s) => s.status === 'Checked Out', studentDate),
+    }),
+    [hostelStudents],
+  )
 
   const filteredStudents = useMemo(() => {
     const query = filters.search.trim().toLowerCase()
@@ -73,49 +94,6 @@ export default function Students() {
   const pageStart = (currentPage - 1) * PAGE_SIZE
   const pagedStudents = filteredStudents.slice(pageStart, pageStart + PAGE_SIZE)
 
-  const handleFilterChange = (next) => {
-    setFilters(next)
-    setPage(1)
-  }
-
-  const openAdd = () => {
-    setFormMode('add')
-    setEditingStudent(null)
-    setFormOpen(true)
-  }
-
-  const openEdit = (student) => {
-    setViewStudent(null)
-    setFormMode('edit')
-    setEditingStudent(student)
-    setFormOpen(true)
-  }
-
-  const handleFormSubmit = (form) => {
-    if (formMode === 'edit' && editingStudent) {
-      const result = updateStudent(editingStudent.id, form)
-      if (result.ok) {
-        setFormOpen(false)
-        setEditingStudent(null)
-      }
-      return result
-    }
-
-    const result = addStudent(form)
-    if (result.ok) {
-      setFormOpen(false)
-      setPage(1)
-    }
-    return result
-  }
-
-  const confirmDelete = () => {
-    if (!deleteTarget) return
-    deleteStudent(deleteTarget.id)
-    setDeleteTarget(null)
-    if (viewStudent?.id === deleteTarget.id) setViewStudent(null)
-  }
-
   return (
     <>
       <div className="mb-[20px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -128,64 +106,33 @@ export default function Students() {
             {ADMIN_HOSTEL.name}.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openAdd}
+        <Link
+          to={APP_ROUTES.studentNew}
           className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-full bg-[#00265C] px-[18px] text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(0,38,92,0.22)] transition-colors hover:bg-[#001F4D]"
         >
           + Add Student
-        </button>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard
-          title="Total Students"
-          value={stats.total}
-          change="+12%"
-          icon="users"
-          iconBg="#00265C"
-        />
-        <MetricCard
-          title="Active Students"
-          value={stats.active}
-          change="+08%"
-          icon="active"
-          iconBg="#4CAF7A"
-        />
-        <MetricCard
-          title="Inactive Students"
-          value={stats.inactive}
-          change="+04%"
-          icon="inactive"
-          iconBg="#FF9800"
-        />
-        <MetricCard
-          title="New Admissions"
-          value={stats.newAdmissions}
-          change="+14%"
-          icon="admission"
-          iconBg="#7894C8"
-        />
-        <MetricCard
-          title="Checked Out"
-          value={stats.checkedOut}
-          change="+03%"
-          icon="checkout"
-          iconBg="#9783D2"
-        />
+        <MetricCard title="Total Students" value={stats.total} change={metricChanges.total} icon="users" iconBg="#00265C" />
+        <MetricCard title="Active Students" value={stats.active} change={metricChanges.active} icon="active" iconBg="#4CAF7A" />
+        <MetricCard title="Inactive Students" value={stats.inactive} change={metricChanges.inactive} icon="inactive" iconBg="#FF9800" />
+        <MetricCard title="New Admissions" value={stats.newAdmissions} change={metricChanges.newAdmissions} icon="admission" iconBg="#7894C8" />
+        <MetricCard title="Checked Out" value={stats.checkedOut} change={metricChanges.checkedOut} icon="checkout" iconBg="#9783D2" />
       </div>
 
       <div className="mt-[22px] font-syne">
         <div className="mb-[14px] flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h2 className="font-bricolage text-[32px] font-medium text-[#121212]">
-            Students List
-          </h2>
-
+          <h2 className="font-bricolage text-[32px] font-medium text-[#121212]">Students List</h2>
           <StudentFilters
             filters={filters}
             hostelOptions={filterOptions.hostels}
             roomOptions={filterOptions.rooms}
-            onChange={handleFilterChange}
+            onChange={(next) => {
+              setFilters(next)
+              setPage(1)
+            }}
             onReset={() => {
               setFilters(DEFAULT_FILTERS)
               setPage(1)
@@ -199,32 +146,11 @@ export default function Students() {
           page={currentPage}
           pageSize={PAGE_SIZE}
           onPageChange={setPage}
-          onView={setViewStudent}
-          onEdit={openEdit}
+          onView={(student) => navigate(APP_ROUTES.studentDetails(student.id))}
+          onEdit={(student) => navigate(APP_ROUTES.studentEdit(student.id))}
           onDelete={setDeleteTarget}
         />
       </div>
-
-      <StudentForm
-        open={formOpen}
-        mode={formMode}
-        initialStudent={editingStudent}
-        students={students}
-        submitting={submitting}
-        onCancel={() => {
-          if (submitting) return
-          setFormOpen(false)
-          setEditingStudent(null)
-        }}
-        onSubmit={handleFormSubmit}
-      />
-
-      <StudentDetails
-        open={Boolean(viewStudent)}
-        student={viewStudent}
-        onClose={() => setViewStudent(null)}
-        onEdit={openEdit}
-      />
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
@@ -236,7 +162,11 @@ export default function Students() {
         }
         confirmLabel="Delete Student"
         onCancel={() => setDeleteTarget(null)}
-        onConfirm={confirmDelete}
+        onConfirm={() => {
+          if (!deleteTarget) return
+          deleteStudent(deleteTarget.id)
+          setDeleteTarget(null)
+        }}
       />
 
       <AppToast toast={toast} onClose={clearToast} />

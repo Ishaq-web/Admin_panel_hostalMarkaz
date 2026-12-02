@@ -8,6 +8,7 @@ import {
   UserCheck,
   LogOut,
 } from 'lucide-react'
+import TrendBadge from '../common/TrendBadge'
 
 const lucideIconMap = {
   users: Users,
@@ -37,17 +38,6 @@ function MiniBars({ bars, color }) {
         />
       ))}
     </div>
-  )
-}
-
-function TrendUpIcon() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-      <path
-        d="M5 1.5L8.5 5.5H6.2V8.5H3.8V5.5H1.5L5 1.5Z"
-        fill="currentColor"
-      />
-    </svg>
   )
 }
 
@@ -81,13 +71,7 @@ export default function StatCard({
       </p>
 
       <div className="mt-auto flex items-end justify-between gap-3 pt-[16px]">
-        <div className="flex flex-col items-start gap-[5px]">
-          <span className="inline-flex items-center gap-[4px] rounded-full bg-[#EAF8F0] px-[8px] py-[3px] text-[11px] font-semibold text-[#12B76A]">
-            <TrendUpIcon />
-            {change}
-          </span>
-          <p className="text-[11px] leading-none text-[#98A2B3]">Vs. last month</p>
-        </div>
+        <TrendBadge change={change} />
         <MiniBars bars={bars} color={barColor} />
       </div>
     </article>

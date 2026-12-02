@@ -18,6 +18,11 @@ export default function StatusBadge({ status }) {
     'Checked Out': 'bg-[#EEF4FF] text-[#00265C]',
     Low: 'bg-[#EEF4FF] text-[#3B82F6]',
     Maintenance: 'bg-[#EEF4FF] text-[#00265C]',
+    Approved: 'bg-[#EAF8F0] text-[#12B76A]',
+    Rejected: 'bg-[#FDECEC] text-[#F04438]',
+    'On Leave': 'bg-[#EEF4FF] text-[#00265C]',
+    Suspended: 'bg-[#FDECEC] text-[#F04438]',
+    'Partially Paid': 'bg-[#FFF4E5] text-[#F59E0B]',
   }
 
   return (

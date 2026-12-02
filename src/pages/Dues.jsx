@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import AppToast from '../components/common/AppToast'
 import CustomSelect from '../components/common/CustomSelect'
 import MetricCard from '../components/common/MetricCard'
@@ -6,6 +7,7 @@ import PaginationFooter from '../components/common/PaginationFooter'
 import StatusBadge from '../components/common/StatusBadge'
 import { ADMIN_HOSTEL, PAGE_SIZE } from '../constants/adminConfig'
 import { FEE_STATUS_OPTIONS } from '../data/hostelsRooms'
+import { PAYMENTS_STORAGE_KEY } from '../data/payments'
 import {
   applyPaymentToStudent,
   formatCurrency,
@@ -15,8 +17,10 @@ import {
   loadStudentsForAdmin,
   savePaymentsToStorage,
 } from '../services/paymentService'
+import { monthOverMonthChange, sumMonthOverMonth } from '../utils/stats'
 
 export default function Dues() {
+  const { search: headerSearch = '' } = useOutletContext() || {}
   const [students, setStudents] = useState(() => loadStudentsForAdmin())
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('Fee')
@@ -26,8 +30,17 @@ export default function Dues() {
   useEffect(() => {
     const sync = () => setStudents(loadStudentsForAdmin())
     window.addEventListener('hostel-markaz-students-updated', sync)
-    return () => window.removeEventListener('hostel-markaz-students-updated', sync)
+    window.addEventListener(`${PAYMENTS_STORAGE_KEY}-updated`, sync)
+    return () => {
+      window.removeEventListener('hostel-markaz-students-updated', sync)
+      window.removeEventListener(`${PAYMENTS_STORAGE_KEY}-updated`, sync)
+    }
   }, [])
+
+  useEffect(() => {
+    setSearch(headerSearch)
+    setPage(1)
+  }, [headerSearch])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -59,6 +72,19 @@ export default function Dues() {
       overdueCount: overdue.length,
       partialCount: partial.length,
       totalPending,
+    }
+  }, [dueRows])
+
+  const metricChanges = useMemo(() => {
+    const withBalance = dueRows.filter((s) => Number(s.remainingBalance) > 0)
+    const overdueRows = dueRows.filter((s) => s.isOverdue)
+    const partialRows = dueRows.filter((s) => s.feeStatus === 'Partial')
+    const balanceDate = (s) => s.updatedAt || s.paymentDueDate || s.createdAt
+    return {
+      pending: monthOverMonthChange(withBalance, () => true, balanceDate),
+      overdue: monthOverMonthChange(overdueRows, () => true, balanceDate),
+      partial: monthOverMonthChange(partialRows, () => true, balanceDate),
+      totalOutstanding: sumMonthOverMonth(withBalance, () => true, (s) => Number(s.remainingBalance || 0), balanceDate),
     }
   }, [dueRows])
 
@@ -141,10 +167,10 @@ export default function Dues() {
       </div>
 
       <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard title="Pending Dues" value={stats.pendingCount} change="+06%" icon="receipt" iconBg="#EF8580" />
-        <MetricCard title="Overdue" value={stats.overdueCount} change="+04%" icon="inactive" iconBg="#F04438" />
-        <MetricCard title="Partial Payments" value={stats.partialCount} change="+03%" icon="wallet" iconBg="#FF9800" />
-        <MetricCard title="Total Outstanding" value={formatCurrency(stats.totalPending)} change="+08%" icon="receipt" iconBg="#00265C" />
+        <MetricCard title="Pending Dues" value={stats.pendingCount} change={metricChanges.pending} icon="receipt" iconBg="#EF8580" />
+        <MetricCard title="Overdue" value={stats.overdueCount} change={metricChanges.overdue} icon="inactive" iconBg="#F04438" />
+        <MetricCard title="Partial Payments" value={stats.partialCount} change={metricChanges.partial} icon="wallet" iconBg="#FF9800" />
+        <MetricCard title="Total Outstanding" value={formatCurrency(stats.totalPending)} change={metricChanges.totalOutstanding} icon="receipt" iconBg="#00265C" />
       </div>
 
       <div className="mt-[22px] font-syne">

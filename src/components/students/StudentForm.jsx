@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import CustomSelect from '../common/CustomSelect'
+import PageBackHeader from '../common/PageBackHeader'
 import { ADMIN_HOSTEL } from '../../constants/adminConfig'
+import { APP_ROUTES } from '../../constants/navigation'
 import {
   ACCOMMODATION_TYPES,
   GENDER_OPTIONS,
@@ -46,20 +49,23 @@ function Field({ label, error, optional, children }) {
 }
 
 export default function StudentForm({
-  open,
+  open = true,
+  asPage = false,
   mode = 'add',
   initialStudent = null,
   students = [],
   submitting = false,
+  backTo,
   onCancel,
   onSubmit,
 }) {
   const [form, setForm] = useState(EMPTY_STUDENT_FORM)
   const [errors, setErrors] = useState({})
   const [section, setSection] = useState('personal')
+  const active = asPage || open
 
   useEffect(() => {
-    if (!open) return
+    if (!active) return
     setErrors({})
     setSection('personal')
     if (mode === 'edit') {
@@ -67,7 +73,7 @@ export default function StudentForm({
     } else {
       setForm({ ...EMPTY_STUDENT_FORM, hostelId: ADMIN_HOSTEL.id })
     }
-  }, [open, mode, initialStudent])
+  }, [active, mode, initialStudent])
 
   const excludeId = mode === 'edit' ? initialStudent?.id : null
 
@@ -169,6 +175,7 @@ export default function StudentForm({
         gender: 'personal',
         email: 'personal',
         phone: 'personal',
+        password: 'personal',
         city: 'personal',
         guardianName: 'guardian',
         guardianPhone: 'guardian',
@@ -203,29 +210,37 @@ export default function StudentForm({
     })
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#121212]/45 px-[16px] py-[24px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="student-form-title"
-      onClick={onCancel}
-    >
-      <div
-        className="max-h-[90vh] w-full max-w-[680px] overflow-y-auto rounded-[28px] bg-white px-[28px] pt-[26px] pb-[24px] font-syne shadow-[0_24px_60px_rgba(16,24,40,0.2)]"
-        onClick={(event) => event.stopPropagation()}
+  if (!active) return null
+
+  const title = mode === 'edit' ? 'Edit Student' : 'Add New Student'
+  const description =
+    mode === 'edit'
+      ? 'Update student information and save your changes.'
+      : 'Fill in the student details to add them to the list.'
+
+  const body = (
+    <>
+      <PageBackHeader title={title} backTo={backTo} onBack={onCancel} />
+      <nav
+        aria-label="Breadcrumb"
+        className="-mt-[10px] mb-[10px] flex flex-wrap items-center gap-[6px] text-[12px] text-[#98A2B3]"
       >
-        <h2
-          id="student-form-title"
-          className="text-[22px] leading-tight font-bold tracking-[-0.02em] text-[#121212]"
+        <Link to={APP_ROUTES.dashboard} className="transition-colors hover:text-[#00265C]">
+          Dashboard
+        </Link>
+        <span>/</span>
+        <Link
+          to={backTo || APP_ROUTES.students}
+          className="transition-colors hover:text-[#00265C]"
         >
-          {mode === 'edit' ? 'Edit Student' : 'Add New Student'}
-        </h2>
-        <p className="mt-[8px] text-[13px] text-[#667085]">
-          {mode === 'edit'
-            ? 'Update student information and save your changes.'
-            : 'Fill in the student details to add them to the list.'}
-        </p>
+          Students
+        </Link>
+        <span>/</span>
+        <span className="font-semibold text-[#667085]">
+          {mode === 'edit' ? 'Edit Student' : 'Add Student'}
+        </span>
+      </nav>
+      <p className="mb-[8px] text-[13px] text-[#667085]">{description}</p>
 
         <div className="mt-[18px] flex gap-[8px] overflow-x-auto pb-[2px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {SECTIONS.map((item) => (
@@ -325,6 +340,24 @@ export default function StudentForm({
                   value={form.phone}
                   onChange={(e) => updateField('phone', e.target.value)}
                   placeholder="0300-0000000"
+                />
+              </Field>
+              <Field
+                label="Login Password"
+                error={errors.password}
+                optional={mode === 'edit'}
+              >
+                <input
+                  type="password"
+                  className={inputClass}
+                  value={form.password}
+                  onChange={(e) => updateField('password', e.target.value)}
+                  placeholder={
+                    mode === 'edit'
+                      ? 'Leave blank to keep current password'
+                      : 'Student portal login password'
+                  }
+                  autoComplete="new-password"
                 />
               </Field>
               <Field label="Permanent Address" optional>
@@ -619,11 +652,17 @@ export default function StudentForm({
                 ? 'Saving...'
                 : mode === 'edit'
                   ? 'Save Changes'
-                  : 'Add Student'}
+                  : 'Save Student'}
             </button>
           </div>
         </form>
-      </div>
+    </>
+  )
+
+  // Dedicated page only — never open as a dialogue overlay.
+  return (
+    <div className="rounded-[24px] bg-white px-[24px] pt-[22px] pb-[24px] font-syne shadow-[0_8px_24px_rgba(16,24,40,0.06)] sm:px-[28px]">
+      {body}
     </div>
   )
 }

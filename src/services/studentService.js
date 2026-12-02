@@ -119,6 +119,14 @@ export function validateStudentForm(form, { students = [], excludeStudentId = nu
   if (!form.gender) errors.gender = 'Gender is required'
   if (!form.email?.trim()) errors.email = 'Email is required'
   else if (!EMAIL_REGEX.test(form.email.trim())) errors.email = 'Enter a valid email'
+  if (!excludeStudentId) {
+    if (!String(form.password || '').trim()) errors.password = 'Password is required'
+    else if (String(form.password).trim().length < 6) {
+      errors.password = 'Password must be at least 6 characters'
+    }
+  } else if (String(form.password || '').trim() && String(form.password).trim().length < 6) {
+    errors.password = 'Password must be at least 6 characters'
+  }
   if (!form.phone?.trim()) errors.phone = 'Phone number is required'
   else if (!PHONE_REGEX.test(form.phone.trim().replace(/\s+/g, ''))) {
     errors.phone = 'Enter a valid Pakistani mobile number'
@@ -198,6 +206,9 @@ export function normalizeStudentPayload(form, { existing = null, students = [] }
     cnic: form.cnic?.trim() || '',
     email: form.email.trim().toLowerCase(),
     phone: form.phone.trim(),
+    password: String(form.password || '').trim()
+      ? String(form.password).trim()
+      : existing?.password || '',
     permanentAddress: form.permanentAddress?.trim() || '',
     city: form.city.trim(),
     guardianName: form.guardianName.trim(),

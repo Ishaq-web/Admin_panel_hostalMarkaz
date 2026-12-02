@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { Printer } from 'lucide-react'
+import PageBackHeader from '../common/PageBackHeader'
 import StatusBadge from '../common/StatusBadge'
 import { formatCurrency, formatDate } from '../../services/studentService'
 
@@ -21,8 +23,16 @@ function SectionTitle({ children }) {
   )
 }
 
-export default function StudentDetails({ open, student, onClose, onEdit }) {
-  if (!open || !student) return null
+export default function StudentDetails({
+  open = true,
+  asPage = false,
+  student,
+  backTo,
+  editTo,
+  onClose,
+  onEdit,
+}) {
+  if ((!asPage && !open) || !student) return null
 
   const handlePrint = () => {
     const printWindow = window.open('', '_blank', 'width=900,height=1000')
@@ -111,38 +121,21 @@ export default function StudentDetails({ open, student, onClose, onEdit }) {
     printWindow.print()
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#121212]/45 px-[16px] py-[24px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="student-details-title"
-      onClick={onClose}
-    >
-      <div
-        className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto rounded-[28px] bg-white px-[28px] pt-[26px] pb-[24px] font-syne shadow-[0_24px_60px_rgba(16,24,40,0.2)]"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2
-              id="student-details-title"
-              className="text-[22px] leading-tight font-bold tracking-[-0.02em] text-[#121212]"
-            >
-              Student Details
-            </h2>
-            <p className="mt-[8px] text-[13px] text-[#667085]">
-              ID:{' '}
-              <span className="font-semibold text-[#121212]">{student.studentId}</span>
-              {' · '}
-              {student.fullName}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-[8px]">
-            <StatusBadge status={student.status} />
-            <StatusBadge status={student.feeStatus} />
-          </div>
+  const body = (
+    <>
+      <PageBackHeader title="Student Details" backTo={backTo} onBack={onClose} />
+      <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[15px] text-[#667085]">
+          ID:{' '}
+          <span className="font-semibold text-[#121212]">{student.studentId}</span>
+          {' · '}
+          {student.fullName}
+        </p>
+        <div className="flex flex-wrap items-center gap-[8px]">
+          <StatusBadge status={student.status} />
+          <StatusBadge status={student.feeStatus} />
         </div>
+      </div>
 
         <div className="mt-[20px] space-y-[14px]">
           <div className="rounded-[20px] border border-[#EEF0F4] px-[18px] py-[18px]">
@@ -222,13 +215,22 @@ export default function StudentDetails({ open, student, onClose, onEdit }) {
         </div>
 
         <div className="mt-[22px] grid grid-cols-1 gap-[12px] sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full border border-[#121212] bg-white px-[16px] py-[12px] text-[13px] font-semibold text-[#121212] transition-colors hover:bg-[#F5F6F8]"
-          >
-            Close
-          </button>
+          {backTo ? (
+            <Link
+              to={backTo}
+              className="inline-flex items-center justify-center rounded-full border border-[#121212] bg-white px-[16px] py-[12px] text-[13px] font-semibold text-[#121212] transition-colors hover:bg-[#F5F6F8]"
+            >
+              Back
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-[#121212] bg-white px-[16px] py-[12px] text-[13px] font-semibold text-[#121212] transition-colors hover:bg-[#F5F6F8]"
+            >
+              Close
+            </button>
+          )}
           <button
             type="button"
             onClick={handlePrint}
@@ -237,15 +239,30 @@ export default function StudentDetails({ open, student, onClose, onEdit }) {
             <Printer size={15} strokeWidth={1.8} />
             Print Profile
           </button>
-          <button
-            type="button"
-            onClick={() => onEdit?.(student)}
-            className="rounded-full bg-[#00265C] px-[16px] py-[12px] text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(0,38,92,0.22)] transition-colors hover:bg-[#001F4D]"
-          >
-            Edit Student
-          </button>
+          {editTo ? (
+            <Link
+              to={editTo}
+              className="inline-flex items-center justify-center rounded-full bg-[#00265C] px-[16px] py-[12px] text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(0,38,92,0.22)] transition-colors hover:bg-[#001F4D]"
+            >
+              Edit Student
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onEdit?.(student)}
+              className="rounded-full bg-[#00265C] px-[16px] py-[12px] text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(0,38,92,0.22)] transition-colors hover:bg-[#001F4D]"
+            >
+              Edit Student
+            </button>
+          )}
         </div>
-      </div>
+    </>
+  )
+
+  // Dedicated page only — never open as a dialogue overlay.
+  return (
+    <div className="rounded-[24px] bg-white px-[24px] pt-[22px] pb-[24px] font-syne shadow-[0_8px_24px_rgba(16,24,40,0.06)] sm:px-[28px]">
+      {body}
     </div>
   )
 }
