@@ -5,10 +5,12 @@ import {
   Wallet,
   Receipt,
   MessageSquareWarning,
+  MessageCircle,
   BarChart3,
   Settings,
   UserRoundCog,
   CreditCard,
+  Bell,
 } from 'lucide-react'
 
 const iconMap = {
@@ -19,7 +21,9 @@ const iconMap = {
   wallet: Wallet,
   expenses: CreditCard,
   receipt: Receipt,
+  bell: Bell,
   message: MessageSquareWarning,
+  contact: MessageCircle,
   chart: BarChart3,
   settings: Settings,
 }

@@ -109,22 +109,22 @@ export default function Payments() {
 
         <section className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
           <div className="overflow-x-auto px-[18px] pt-[18px] pb-[10px]">
-            <div className="mb-[10px] hidden min-w-[980px] grid-cols-[1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.9fr_0.95fr] gap-3 px-[16px] md:grid">
+            <div className="mb-[10px] hidden min-w-[980px] grid-cols-[1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.85fr_1.05fr] gap-x-3 px-[16px] md:grid">
               {['ID', 'Student', 'Room', 'Amount', 'Date', 'Method', 'Status', 'Action'].map((label) => (
-                <span key={label} className={`text-[12px] font-medium text-[#98A2B3] ${label === 'Action' ? 'text-right' : ''}`}>{label}</span>
+                <span key={label} className={`min-w-0 text-[12px] font-bold tracking-[-0.01em] text-[#667085] ${label === 'Action' ? 'text-right' : ''}`}>{label}</span>
               ))}
             </div>
             <div className="flex min-w-[980px] flex-col gap-[10px]">
               {paged.map((payment) => (
-                <div key={payment.id} className="grid grid-cols-[1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.9fr_0.95fr] items-center gap-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]">
-                  <span className="font-sans text-[13px] font-medium text-[#121212]">{payment.paymentCode}</span>
-                  <span className="truncate text-[13px] font-medium text-[#121212]">{payment.studentName}</span>
-                  <span className="text-[13px] text-[#121212]">{payment.roomNumber || '—'}</span>
-                  <span className="font-sans text-[13px] text-[#121212]">{formatCurrency(payment.amount)}</span>
-                  <span className="font-sans text-[13px] text-[#121212]">{formatDate(payment.paymentDate)}</span>
-                  <span className="text-[13px] text-[#121212]">{payment.method}</span>
-                  <StatusBadge status={payment.status} />
-                  <div className="flex justify-end gap-[8px]">
+                <div key={payment.id} className="grid min-w-[980px] grid-cols-[1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.85fr_1.05fr] items-center gap-x-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]">
+                  <span className="min-w-0 truncate font-sans text-[13px] font-medium text-[#121212]">{payment.paymentCode}</span>
+                  <span className="min-w-0 truncate text-[13px] font-medium text-[#121212]">{payment.studentName}</span>
+                  <span className="min-w-0 truncate text-[13px] text-[#121212]">{payment.roomNumber || '—'}</span>
+                  <span className="min-w-0 truncate font-sans text-[13px] text-[#121212]">{formatCurrency(payment.amount)}</span>
+                  <span className="min-w-0 truncate font-sans text-[13px] text-[#121212]">{formatDate(payment.paymentDate)}</span>
+                  <span className="min-w-0 truncate text-[13px] text-[#121212]">{payment.method}</span>
+                  <div className="min-w-0 justify-self-start"><StatusBadge status={payment.status} /></div>
+                  <div className="flex min-w-0 justify-end gap-[8px]">
                     <button type="button" onClick={() => navigate(APP_ROUTES.paymentDetails(payment.id))} className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] hover:border-[#00265C] hover:text-[#00265C]"><Eye size={15} strokeWidth={1.8} /></button>
                     <button type="button" onClick={() => printPaymentReceipt(payment)} className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] hover:border-[#00265C] hover:text-[#00265C]"><Printer size={15} strokeWidth={1.8} /></button>
                     <button type="button" onClick={() => navigate(APP_ROUTES.paymentEdit(payment.id))} className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] hover:border-[#00265C] hover:text-[#00265C]"><Pencil size={15} strokeWidth={1.8} /></button>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import CustomSelect from '../common/CustomSelect'
 import PageBackHeader from '../common/PageBackHeader'
 import { ADMIN_HOSTEL } from '../../constants/adminConfig'
@@ -62,6 +63,7 @@ export default function StudentForm({
   const [form, setForm] = useState(EMPTY_STUDENT_FORM)
   const [errors, setErrors] = useState({})
   const [section, setSection] = useState('personal')
+  const [showPassword, setShowPassword] = useState(false)
   const active = asPage || open
 
   useEffect(() => {
@@ -347,18 +349,28 @@ export default function StudentForm({
                 error={errors.password}
                 optional={mode === 'edit'}
               >
-                <input
-                  type="password"
-                  className={inputClass}
-                  value={form.password}
-                  onChange={(e) => updateField('password', e.target.value)}
-                  placeholder={
-                    mode === 'edit'
-                      ? 'Leave blank to keep current password'
-                      : 'Student portal login password'
-                  }
-                  autoComplete="new-password"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    className={`${inputClass} pr-[48px]`}
+                    value={form.password}
+                    onChange={(e) => updateField('password', e.target.value)}
+                    placeholder={
+                      mode === 'edit'
+                        ? 'Leave blank to keep current password'
+                        : 'Student portal login password'
+                    }
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute top-1/2 right-[14px] -translate-y-1/2 text-[#98A2B3] transition-colors hover:text-[#00265C]"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={16} strokeWidth={1.8} /> : <Eye size={16} strokeWidth={1.8} />}
+                  </button>
+                </div>
               </Field>
               <Field label="Permanent Address" optional>
                 <input

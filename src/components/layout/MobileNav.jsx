@@ -17,10 +17,10 @@ export default function MobileNav() {
             title={item.label}
             aria-label={item.label}
             className={({ isActive }) =>
-              `group flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition-all ${
+              `group flex aspect-square h-[44px] w-[44px] shrink-0 grow-0 items-center justify-center rounded-full transition-colors ${
                 isActive
-                  ? 'bg-[#00265C] text-white shadow-[0_8px_18px_rgba(0,38,92,0.28)]'
-                  : 'bg-white text-[#9AA1B2] shadow-[0_2px_8px_rgba(17,24,39,0.04)]'
+                  ? 'bg-[#00265C] text-white shadow-[0_3px_10px_rgba(0,38,92,0.28)]'
+                  : 'bg-[#FFFFFF] text-[#9AA1B2] shadow-[0_2px_6px_rgba(17,24,39,0.1)] hover:bg-[#00265C] hover:text-white'
               }`
             }
           >

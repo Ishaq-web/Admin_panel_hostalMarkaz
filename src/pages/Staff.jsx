@@ -182,12 +182,12 @@ export default function Staff() {
 
         <section className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
           <div className="overflow-x-auto px-[18px] pt-[18px] pb-[10px]">
-            <div className="mb-[10px] hidden min-w-[1180px] grid-cols-[0.9fr_1.4fr_1fr_1fr_1fr_0.9fr_1fr_0.9fr_1.2fr] gap-3 px-[16px] md:grid">
+            <div className="mb-[10px] hidden min-w-[1180px] grid-cols-[0.9fr_1.4fr_1fr_1fr_1fr_0.9fr_1fr_0.85fr_1.25fr] gap-x-3 px-[16px] md:grid">
               {['Staff ID', 'Staff', 'Role', 'Department', 'Phone', 'Salary', 'Joined', 'Status', 'Action'].map(
                 (label) => (
                   <span
                     key={label}
-                    className={`text-[12px] font-medium text-[#98A2B3] ${label === 'Action' ? 'text-right' : ''}`}
+                    className={`min-w-0 text-[12px] font-bold tracking-[-0.01em] text-[#667085] ${label === 'Action' ? 'text-right' : ''}`}
                   >
                     {label}
                   </span>
@@ -200,9 +200,9 @@ export default function Staff() {
                 paged.map((member) => (
                   <div
                     key={member.id}
-                    className="grid grid-cols-[0.9fr_1.4fr_1fr_1fr_1fr_0.9fr_1fr_0.9fr_1.2fr] items-center gap-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]"
+                    className="grid min-w-[1180px] grid-cols-[0.9fr_1.4fr_1fr_1fr_1fr_0.9fr_1fr_0.85fr_1.25fr] items-center gap-x-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]"
                   >
-                    <span className="font-sans text-[13px] font-medium text-[#121212]">
+                    <span className="min-w-0 truncate font-sans text-[13px] font-medium text-[#121212]">
                       {member.staffCode}
                     </span>
                     <div className="flex min-w-0 items-center gap-[10px]">
@@ -229,15 +229,15 @@ export default function Staff() {
                         <p className="truncate text-[11px] text-[#98A2B3]">{member.designation}</p>
                       </div>
                     </div>
-                    <span className="text-[13px] text-[#344054]">{resolveRoleLabel(member)}</span>
-                    <span className="text-[13px] text-[#344054]">{member.department}</span>
-                    <span className="text-[13px] text-[#344054]">{member.phone}</span>
-                    <span className="text-[13px] font-medium text-[#121212]">
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">{resolveRoleLabel(member)}</span>
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">{member.department}</span>
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">{member.phone}</span>
+                    <span className="min-w-0 truncate text-[13px] font-medium text-[#121212]">
                       {formatCurrency(member.salary)}
                     </span>
-                    <span className="text-[13px] text-[#344054]">{formatDate(member.joiningDate)}</span>
-                    <StatusBadge status={member.status} />
-                    <div className="flex items-center justify-end gap-[6px]">
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">{formatDate(member.joiningDate)}</span>
+                    <div className="min-w-0 justify-self-start"><StatusBadge status={member.status} /></div>
+                    <div className="flex min-w-0 items-center justify-end gap-[6px]">
                       <button
                         type="button"
                         onClick={() => navigate(APP_ROUTES.staffDetails(member.id))}

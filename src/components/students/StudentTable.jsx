@@ -54,11 +54,13 @@ export default function StudentTable({
   const showingFrom = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1
   const showingTo = Math.min(currentPage * pageSize, totalCount)
   const pageItems = getPageItems(currentPage, totalPages)
+  const gridCols =
+    'grid min-w-[1100px] grid-cols-[0.9fr_1.5fr_1.35fr_1fr_1.1fr_0.7fr_0.95fr_0.75fr_0.75fr_1fr] gap-x-3'
 
   return (
     <section className="overflow-hidden rounded-[24px] bg-white font-syne shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
       <div className="overflow-x-auto px-[18px] pt-[18px] pb-[10px]">
-        <div className="mb-[10px] hidden min-w-[1100px] grid-cols-[0.95fr_1.55fr_1.35fr_1fr_1.2fr_0.7fr_0.95fr_0.85fr_0.85fr_0.95fr] gap-3 px-[16px] md:grid">
+        <div className={`${gridCols} mb-[10px] hidden px-[16px] md:grid`}>
           {[
             'ID',
             'Student',
@@ -73,7 +75,7 @@ export default function StudentTable({
           ].map((label) => (
             <span
               key={label}
-              className={`text-[12px] font-medium text-[#98A2B3] ${
+              className={`min-w-0 text-[12px] font-bold tracking-[-0.01em] text-[#667085] ${
                 label === 'Action' ? 'text-right' : ''
               }`}
             >
@@ -86,9 +88,9 @@ export default function StudentTable({
           {students.map((student) => (
             <div
               key={student.id}
-              className="grid grid-cols-[0.95fr_1.55fr_1.35fr_1fr_1.2fr_0.7fr_0.95fr_0.85fr_0.85fr_0.95fr] items-center gap-3 rounded-[14px] border border-[#E8EAF0] bg-transparent px-[16px] py-[14px]"
+              className={`${gridCols} items-center rounded-[14px] border border-[#E8EAF0] bg-transparent px-[16px] py-[14px]`}
             >
-              <span className="font-sans text-[13px] font-medium text-[#121212]">
+              <span className="min-w-0 truncate font-sans text-[13px] font-medium text-[#121212]">
                 {student.studentId}
               </span>
 
@@ -99,23 +101,23 @@ export default function StudentTable({
                 </span>
               </div>
 
-              <span className="truncate text-[13px] text-[#121212]">{student.email}</span>
-              <span className="text-[13px] text-[#121212]">{student.phone}</span>
-              <span className="truncate text-[13px] text-[#121212]">
+              <span className="min-w-0 truncate text-[13px] text-[#121212]">{student.email}</span>
+              <span className="min-w-0 truncate text-[13px] text-[#121212]">{student.phone}</span>
+              <span className="min-w-0 truncate text-[13px] text-[#121212]">
                 {student.hostelName || '—'}
               </span>
-              <span className="text-[13px] text-[#121212]">{student.roomNumber || '—'}</span>
-              <span className="font-sans text-[13px] text-[#121212]">
+              <span className="min-w-0 truncate text-[13px] text-[#121212]">{student.roomNumber || '—'}</span>
+              <span className="min-w-0 truncate font-sans text-[13px] text-[#121212]">
                 {formatDate(student.admissionDate)}
               </span>
-              <div>
+              <div className="min-w-0 justify-self-start">
                 <StatusBadge status={student.feeStatus} />
               </div>
-              <div>
+              <div className="min-w-0 justify-self-start">
                 <StatusBadge status={student.status} />
               </div>
 
-              <div className="flex items-center justify-end gap-[8px]">
+              <div className="flex min-w-0 items-center justify-end gap-[8px]">
                 <button
                   type="button"
                   title="View"

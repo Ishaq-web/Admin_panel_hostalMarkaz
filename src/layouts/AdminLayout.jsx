@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Header from '../components/layout/Header'
@@ -6,10 +6,16 @@ import MobileNav from '../components/layout/MobileNav'
 import BrandMark from '../components/layout/BrandMark'
 import { APP_ROUTES } from '../constants/navigation'
 import { useAuth } from '../context/AuthContext'
+import { runDailyFeeReminders } from '../services/feeReminderService'
 
 export default function AdminLayout() {
   const { isAuthenticated, loading, isAdmin } = useAuth()
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin()) return
+    runDailyFeeReminders()
+  }, [isAuthenticated, isAdmin])
 
   if (loading) {
     return (

@@ -54,11 +54,11 @@ export default function PermissionsMatrix({
         <table className="min-w-[560px] w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#EEF0F4]">
-              <th className="py-[10px] pr-[12px] text-[12px] font-medium text-[#98A2B3]">Module</th>
+              <th className="py-[10px] pr-[12px] text-[12px] font-bold tracking-[-0.01em] text-[#667085]">Module</th>
               {PERMISSION_ACTIONS.map((action) => (
                 <th
                   key={action}
-                  className="px-[8px] py-[10px] text-center text-[12px] font-medium capitalize text-[#98A2B3]"
+                  className="px-[8px] py-[10px] text-center text-[12px] font-bold tracking-[-0.01em] capitalize text-[#667085]"
                 >
                   {action}
                 </th>

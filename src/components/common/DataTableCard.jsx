@@ -14,7 +14,7 @@ export default function DataTableCard({ title, columns, rows, filterFn }) {
         {columns.map((column) => (
           <span
             key={column.key}
-            className={`text-[11px] font-medium text-[#9AA1B2] ${
+            className={`min-w-0 text-[11px] font-bold tracking-[-0.01em] text-[#667085] ${
               column.key === 'status' ? 'text-right' : ''
             }`}
           >

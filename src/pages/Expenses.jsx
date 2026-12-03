@@ -259,7 +259,7 @@ export default function Expenses() {
 
         <section className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
           <div className="overflow-x-auto px-[18px] pt-[18px] pb-[10px]">
-            <div className="mb-[10px] hidden min-w-[1280px] grid-cols-[0.9fr_1.3fr_1fr_0.9fr_0.9fr_1fr_1fr_1fr_0.9fr_1.2fr] gap-3 px-[16px] md:grid">
+            <div className="mb-[10px] hidden min-w-[1280px] grid-cols-[0.9fr_1.3fr_1fr_0.9fr_0.9fr_1fr_0.85fr_0.85fr_0.9fr_1.25fr] gap-x-3 px-[16px] md:grid">
               {[
                 'Expense ID',
                 'Title',
@@ -274,7 +274,7 @@ export default function Expenses() {
               ].map((label) => (
                 <span
                   key={label}
-                  className={`text-[12px] font-medium text-[#98A2B3] ${label === 'Action' ? 'text-right' : ''}`}
+                  className={`min-w-0 text-[12px] font-bold tracking-[-0.01em] text-[#667085] ${label === 'Action' ? 'text-right' : ''}`}
                 >
                   {label}
                 </span>
@@ -286,28 +286,28 @@ export default function Expenses() {
                 paged.map((expense) => (
                   <div
                     key={expense.id}
-                    className="grid grid-cols-[0.9fr_1.3fr_1fr_0.9fr_0.9fr_1fr_1fr_1fr_0.9fr_1.2fr] items-center gap-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]"
+                    className="grid min-w-[1280px] grid-cols-[0.9fr_1.3fr_1fr_0.9fr_0.9fr_1fr_0.85fr_0.85fr_0.9fr_1.25fr] items-center gap-x-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]"
                   >
-                    <span className="font-sans text-[13px] font-medium text-[#121212]">
+                    <span className="min-w-0 truncate font-sans text-[13px] font-medium text-[#121212]">
                       {expense.expenseCode}
                     </span>
-                    <span className="truncate text-[13px] font-semibold text-[#121212]">
+                    <span className="min-w-0 truncate text-[13px] font-semibold text-[#121212]">
                       {expense.title}
                     </span>
-                    <span className="truncate text-[13px] text-[#344054]">
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">
                       {resolveCategory(expense)}
                     </span>
-                    <span className="text-[13px] font-medium text-[#121212]">
+                    <span className="min-w-0 truncate text-[13px] font-medium text-[#121212]">
                       {formatCurrency(expense.amount)}
                     </span>
-                    <span className="text-[13px] text-[#344054]">
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">
                       {formatDate(expense.expenseDate)}
                     </span>
-                    <span className="text-[13px] text-[#344054]">{expense.paymentMethod}</span>
-                    <StatusBadge status={expense.paymentStatus} />
-                    <StatusBadge status={expense.approvalStatus} />
-                    <span className="truncate text-[13px] text-[#344054]">{expense.addedBy}</span>
-                    <div className="flex items-center justify-end gap-[6px]">
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">{expense.paymentMethod}</span>
+                    <div className="min-w-0 justify-self-start"><StatusBadge status={expense.paymentStatus} /></div>
+                    <div className="min-w-0 justify-self-start"><StatusBadge status={expense.approvalStatus} /></div>
+                    <span className="min-w-0 truncate text-[13px] text-[#344054]">{expense.addedBy}</span>
+                    <div className="flex min-w-0 items-center justify-end gap-[6px]">
                       <button
                         type="button"
                         onClick={() => navigate(APP_ROUTES.expenseDetails(expense.id))}

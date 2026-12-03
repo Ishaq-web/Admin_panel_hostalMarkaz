@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LogOut, Search } from 'lucide-react'
+import { Bell, LogOut, Megaphone, Search } from 'lucide-react'
 import BrandMark from './BrandMark'
 import ConfirmModal from '../common/ConfirmModal'
 import { APP_ROUTES } from '../../constants/navigation'
@@ -74,6 +74,28 @@ export default function Header({ search, onSearchChange, showMobileLogo = false 
             }`}
           />
         </label>
+
+        <Link
+          to={APP_ROUTES.superAdminAlerts}
+          title="Super Admin Alerts"
+          aria-label="Super Admin Alerts"
+          className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white text-[#344054] shadow-[0_2px_10px_rgba(17,24,39,0.05)] transition-colors hover:text-[#00265C] ${
+            showMobileLogo ? 'h-[38px] w-[38px]' : 'h-[42px] w-[42px]'
+          }`}
+        >
+          <Megaphone size={16} strokeWidth={1.9} />
+        </Link>
+
+        <Link
+          to={APP_ROUTES.announcements}
+          title="Announcements"
+          aria-label="Announcements"
+          className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white text-[#344054] shadow-[0_2px_10px_rgba(17,24,39,0.05)] transition-colors hover:text-[#00265C] ${
+            showMobileLogo ? 'h-[38px] w-[38px]' : 'h-[42px] w-[42px]'
+          }`}
+        >
+          <Bell size={16} strokeWidth={1.9} />
+        </Link>
 
         <Link
           to={APP_ROUTES.settings}

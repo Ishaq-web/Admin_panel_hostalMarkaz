@@ -19,11 +19,16 @@ import Expenses from '../pages/Expenses'
 import ExpenseFormPage from '../pages/ExpenseFormPage'
 import ExpenseDetailsPage from '../pages/ExpenseDetailsPage'
 import Dues from '../pages/Dues'
+import Announcements from '../pages/Announcements'
+import AnnouncementFormPage from '../pages/AnnouncementFormPage'
+import AnnouncementDetailsPage from '../pages/AnnouncementDetailsPage'
+import SuperAdminAlerts from '../pages/SuperAdminAlerts'
 import Complaints from '../pages/Complaints'
 import ComplaintFormPage from '../pages/ComplaintFormPage'
 import ComplaintDetailsPage from '../pages/ComplaintDetailsPage'
 import Reports from '../pages/Reports'
 import Settings from '../pages/Settings'
+import ContactSuperAdmin from '../pages/ContactSuperAdmin'
 import Login from '../pages/Login'
 import ForgotPassword from '../pages/ForgotPassword'
 import ResetPassword from '../pages/ResetPassword'
@@ -70,12 +75,18 @@ export default function AppRoutes() {
         <Route path="expenses/edit/:id" element={<ExpenseFormPage />} />
         <Route path="expenses/:id" element={<ExpenseDetailsPage />} />
         <Route path="dues" element={<Dues />} />
+        <Route path="announcements" element={<Announcements />} />
+        <Route path="announcements/add" element={<AnnouncementFormPage />} />
+        <Route path="announcements/edit/:id" element={<AnnouncementFormPage />} />
+        <Route path="announcements/:id" element={<AnnouncementDetailsPage />} />
+        <Route path="alerts" element={<SuperAdminAlerts />} />
         <Route path="complaints" element={<Complaints />} />
         <Route path="complaints/new" element={<ComplaintFormPage />} />
         <Route path="complaints/:id" element={<ComplaintDetailsPage />} />
         <Route path="complaints/:id/edit" element={<ComplaintFormPage />} />
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="contact-super-admin" element={<ContactSuperAdmin />} />
       </Route>
 
       <Route path="*" element={<Navigate to={APP_ROUTES.login} replace />} />

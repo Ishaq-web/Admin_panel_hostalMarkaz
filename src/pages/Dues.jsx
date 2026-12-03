@@ -5,6 +5,7 @@ import CustomSelect from '../components/common/CustomSelect'
 import MetricCard from '../components/common/MetricCard'
 import PaginationFooter from '../components/common/PaginationFooter'
 import StatusBadge from '../components/common/StatusBadge'
+import PartialPaymentModal from '../components/dues/PartialPaymentModal'
 import { ADMIN_HOSTEL, PAGE_SIZE } from '../constants/adminConfig'
 import { FEE_STATUS_OPTIONS } from '../data/hostelsRooms'
 import { PAYMENTS_STORAGE_KEY } from '../data/payments'
@@ -26,6 +27,8 @@ export default function Dues() {
   const [statusFilter, setStatusFilter] = useState('Fee')
   const [page, setPage] = useState(1)
   const [toast, setToast] = useState(null)
+  const [partialTarget, setPartialTarget] = useState(null)
+  const [partialSubmitting, setPartialSubmitting] = useState(false)
 
   useEffect(() => {
     const sync = () => setStudents(loadStudentsForAdmin())
@@ -143,16 +146,32 @@ export default function Dues() {
     setToast({ id: Date.now(), message: `Cleared dues for ${student.fullName}`, type: 'success' })
   }
 
-  const markPartial = (student) => {
+  const openPartialDialog = (student) => {
     const remaining = Number(student.remainingBalance || 0)
-    if (remaining <= 0) return
-    const partialAmount = Math.ceil(remaining / 2)
-    recordSettlement(student, partialAmount, 'Partial settlement from dues module')
-    setToast({
-      id: Date.now(),
-      message: `Partial payment recorded for ${student.fullName}`,
-      type: 'success',
-    })
+    if (remaining <= 0) {
+      setToast({ id: Date.now(), message: 'No outstanding balance', type: 'error' })
+      return
+    }
+    setPartialTarget(student)
+  }
+
+  const confirmPartialPayment = (amount) => {
+    if (!partialTarget) return
+    const outstanding = Number(partialTarget.remainingBalance || 0)
+    if (!(amount > 0) || amount > outstanding) return
+
+    setPartialSubmitting(true)
+    try {
+      recordSettlement(partialTarget, amount, 'Partial settlement from dues module')
+      setToast({
+        id: Date.now(),
+        message: `Partial payment of ${formatCurrency(amount)} recorded for ${partialTarget.fullName}`,
+        type: 'success',
+      })
+      setPartialTarget(null)
+    } finally {
+      setPartialSubmitting(false)
+    }
   }
 
   return (
@@ -163,6 +182,14 @@ export default function Dues() {
         </h1>
         <p className="mt-[10px] text-[13px] text-[#667085]">
           Monitor outstanding balances and overdue accounts for {ADMIN_HOSTEL.name}.
+        </p>
+      </div>
+
+      <div className="mb-[18px] rounded-[20px] border border-[#D6E4FF] bg-[#F5F8FF] px-[18px] py-[14px] font-syne">
+        <p className="text-[13px] font-semibold text-[#00265C]">Automatic fee reminders</p>
+        <p className="mt-[6px] text-[13px] text-[#344054]">
+          From the 1st of every month, unpaid students get a daily alert on their portal until
+          their fee is marked Paid.
         </p>
       </div>
 
@@ -200,12 +227,12 @@ export default function Dues() {
 
         <section className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
           <div className="overflow-x-auto px-[18px] pt-[18px] pb-[10px]">
-            <div className="mb-[10px] hidden min-w-[980px] grid-cols-[1.1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.9fr_1.2fr] gap-3 px-[16px] md:grid">
+            <div className="mb-[10px] hidden min-w-[980px] grid-cols-[1.1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.85fr_1.2fr] gap-x-3 px-[16px] md:grid">
               {['ID', 'Student', 'Room', 'Monthly Fee', 'Balance', 'Due Date', 'Status', 'Action'].map(
                 (label) => (
                   <span
                     key={label}
-                    className={`text-[12px] font-medium text-[#98A2B3] ${
+                    className={`min-w-0 text-[12px] font-bold tracking-[-0.01em] text-[#667085] ${
                       label === 'Action' ? 'text-right' : ''
                     }`}
                   >
@@ -218,30 +245,32 @@ export default function Dues() {
               {paged.map((student) => (
                 <div
                   key={student.id}
-                  className="grid grid-cols-[1.1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.9fr_1.2fr] items-center gap-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]"
+                  className="grid min-w-[980px] grid-cols-[1.1fr_1.4fr_0.8fr_1fr_1fr_1fr_0.85fr_1.2fr] items-center gap-x-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]"
                 >
-                  <span className="font-sans text-[13px] font-medium text-[#121212]">
+                  <span className="min-w-0 truncate font-sans text-[13px] font-medium text-[#121212]">
                     {student.studentId}
                   </span>
-                  <span className="truncate text-[13px] font-medium text-[#121212]">
+                  <span className="min-w-0 truncate text-[13px] font-medium text-[#121212]">
                     {student.fullName}
                   </span>
-                  <span className="text-[13px] text-[#121212]">{student.roomNumber || '—'}</span>
-                  <span className="font-sans text-[13px] text-[#121212]">
+                  <span className="min-w-0 truncate text-[13px] text-[#121212]">{student.roomNumber || '—'}</span>
+                  <span className="min-w-0 truncate font-sans text-[13px] text-[#121212]">
                     {formatCurrency(student.monthlyFee)}
                   </span>
-                  <span className="font-sans text-[13px] font-semibold text-[#121212]">
+                  <span className="min-w-0 truncate font-sans text-[13px] font-semibold text-[#121212]">
                     {formatCurrency(student.remainingBalance)}
                   </span>
-                  <span className="font-sans text-[13px] text-[#121212]">
+                  <span className="min-w-0 truncate font-sans text-[13px] text-[#121212]">
                     {formatDate(student.paymentDueDate)}
                   </span>
-                  <StatusBadge status={student.isOverdue ? 'Overdue' : student.feeStatus} />
-                  <div className="flex justify-end gap-[8px]">
+                  <div className="min-w-0 justify-self-start">
+                    <StatusBadge status={student.isOverdue ? 'Overdue' : student.feeStatus} />
+                  </div>
+                  <div className="flex min-w-0 justify-end gap-[8px]">
                     <button
                       type="button"
                       disabled={Number(student.remainingBalance) <= 0}
-                      onClick={() => markPartial(student)}
+                      onClick={() => openPartialDialog(student)}
                       className="rounded-full border border-[#E6EAF0] px-[10px] py-[7px] text-[11px] font-semibold text-[#667085] hover:border-[#00265C] hover:text-[#00265C] disabled:opacity-40"
                     >
                       Partial
@@ -272,6 +301,17 @@ export default function Dues() {
           />
         </section>
       </div>
+
+      <PartialPaymentModal
+        open={Boolean(partialTarget)}
+        student={partialTarget}
+        submitting={partialSubmitting}
+        onCancel={() => {
+          if (partialSubmitting) return
+          setPartialTarget(null)
+        }}
+        onConfirm={confirmPartialPayment}
+      />
 
       <AppToast toast={toast} onClose={() => setToast(null)} />
     </>

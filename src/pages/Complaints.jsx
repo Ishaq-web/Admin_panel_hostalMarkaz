@@ -117,22 +117,22 @@ export default function Complaints() {
 
         <section className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
           <div className="overflow-x-auto px-[18px] pt-[18px] pb-[10px]">
-            <div className="mb-[10px] hidden min-w-[980px] grid-cols-[1fr_1.3fr_1fr_1.6fr_0.8fr_0.9fr_0.9fr_0.85fr] gap-3 px-[16px] md:grid">
+            <div className="mb-[10px] hidden min-w-[980px] grid-cols-[1fr_1.3fr_1fr_1.6fr_0.8fr_0.9fr_0.85fr_0.95fr] gap-x-3 px-[16px] md:grid">
               {['ID', 'Student', 'Category', 'Description', 'Priority', 'Date', 'Status', 'Action'].map((label) => (
-                <span key={label} className={`text-[12px] font-medium text-[#98A2B3] ${label === 'Action' ? 'text-right' : ''}`}>{label}</span>
+                <span key={label} className={`min-w-0 text-[12px] font-bold tracking-[-0.01em] text-[#667085] ${label === 'Action' ? 'text-right' : ''}`}>{label}</span>
               ))}
             </div>
             <div className="flex min-w-[980px] flex-col gap-[10px]">
               {paged.map((complaint) => (
-                <div key={complaint.id} className="grid grid-cols-[1fr_1.3fr_1fr_1.6fr_0.8fr_0.9fr_0.9fr_0.85fr] items-center gap-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]">
-                  <span className="font-sans text-[13px] font-medium text-[#121212]">{complaint.complaintCode}</span>
-                  <span className="truncate text-[13px] font-medium text-[#121212]">{complaint.studentName}</span>
-                  <span className="text-[13px] text-[#121212]">{complaint.category}</span>
-                  <span className="truncate text-[13px] text-[#121212]">{complaint.description}</span>
-                  <StatusBadge status={complaint.priority} />
-                  <span className="font-sans text-[13px] text-[#121212]">{formatDate(complaint.submittedAt)}</span>
-                  <StatusBadge status={complaint.status} />
-                  <div className="flex justify-end gap-[8px]">
+                <div key={complaint.id} className="grid min-w-[980px] grid-cols-[1fr_1.3fr_1fr_1.6fr_0.8fr_0.9fr_0.85fr_0.95fr] items-center gap-x-3 rounded-[14px] border border-[#E8EAF0] px-[16px] py-[14px]">
+                  <span className="min-w-0 truncate font-sans text-[13px] font-medium text-[#121212]">{complaint.complaintCode}</span>
+                  <span className="min-w-0 truncate text-[13px] font-medium text-[#121212]">{complaint.studentName}</span>
+                  <span className="min-w-0 truncate text-[13px] text-[#121212]">{complaint.category}</span>
+                  <span className="min-w-0 truncate text-[13px] text-[#121212]">{complaint.description}</span>
+                  <div className="min-w-0 justify-self-start"><StatusBadge status={complaint.priority} /></div>
+                  <span className="min-w-0 truncate font-sans text-[13px] text-[#121212]">{formatDate(complaint.submittedAt)}</span>
+                  <div className="min-w-0 justify-self-start"><StatusBadge status={complaint.status} /></div>
+                  <div className="flex min-w-0 justify-end gap-[8px]">
                     <button type="button" onClick={() => navigate(APP_ROUTES.complaintDetails(complaint.id))} className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] hover:border-[#00265C] hover:text-[#00265C]"><Eye size={15} strokeWidth={1.8} /></button>
                     <button type="button" onClick={() => navigate(APP_ROUTES.complaintEdit(complaint.id))} className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] hover:border-[#00265C] hover:text-[#00265C]"><Pencil size={15} strokeWidth={1.8} /></button>
                     <button type="button" onClick={() => setDeleteTarget(complaint)} className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] hover:border-[#F04438] hover:text-[#F04438]"><Trash2 size={15} strokeWidth={1.8} /></button>

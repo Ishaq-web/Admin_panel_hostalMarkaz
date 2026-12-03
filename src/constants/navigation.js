@@ -8,6 +8,7 @@ export const NAV_ITEMS = [
   { id: 'dues', label: 'Dues', icon: 'receipt', path: '/dues' },
   { id: 'complaints', label: 'Complaints', icon: 'message', path: '/complaints' },
   { id: 'reports', label: 'Reports', icon: 'chart', path: '/reports' },
+  { id: 'contact', label: 'Contact Us', icon: 'contact', path: '/contact-super-admin' },
   { id: 'settings', label: 'Settings', icon: 'settings', path: '/settings' },
 ]
 
@@ -39,10 +40,16 @@ export const APP_ROUTES = {
   expenseDetails: (id) => `/expenses/${id}`,
   expenseEdit: (id) => `/expenses/edit/${id}`,
   dues: '/dues',
+  announcements: '/announcements',
+  announcementNew: '/announcements/add',
+  announcementDetails: (id) => `/announcements/${id}`,
+  announcementEdit: (id) => `/announcements/edit/${id}`,
+  superAdminAlerts: '/alerts',
   complaints: '/complaints',
   complaintNew: '/complaints/new',
   complaintDetails: (id) => `/complaints/${id}`,
   complaintEdit: (id) => `/complaints/${id}/edit`,
   reports: '/reports',
   settings: '/settings',
+  contact: '/contact-super-admin',
 }
